@@ -204,7 +204,7 @@ export function Onboarding() {
   return (
     <div className="app-shell fixed inset-0 isolate bg-mica text-main font-fluent select-none overflow-hidden">
       {/* Cores do ícone se movendo ao fundo */}
-      <AmbientOrbs className="fixed" intensity={0.75} />
+      <AmbientOrbs className="fixed" intensity={0.75} palette="multi" />
       {/* Avisos no topo, ao centro (como no cabeçalho do app) */}
       <div className="fixed top-[var(--app-header-top)] inset-x-0 flex justify-center z-[9000] pointer-events-none">
         <AnimatePresence>

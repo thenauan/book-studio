@@ -18,6 +18,7 @@ All notable changes to **BookStudio** (formerly **Audiobook Generator**) — the
 - **Accent colors from the icon:** blue, light blue, navy, cyan and teal. A color that left the list becomes the closest one.
 - **Other apps** shows the Audiobook Player and the new **VideoStudio**, with their icons.
 - The language on the welcome screen uses the accent color, like the buttons.
+- The start screens move in the colors of the icon (blue, red, green and orange).
 - **Much smoother Studio:** adding and removing books is fast and fluid. The light and the card backgrounds are now drawn on a small canvas instead of stacked blurs.
 
 ### Fixed
