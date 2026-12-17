@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 // ===== Tela: converter =====
 import { motion, AnimatePresence, LayoutGroup } from 'motion/react';
 import { CheckCircle2, FolderOpen, Headphones, Trash2, Play, Pause, RotateCcw, X } from 'lucide-react';
@@ -9,49 +9,40 @@ import { EbookCardItem } from '../components/cards/EbookCardItem';
 import { ConvertingEbookCardItem } from '../components/cards/ConvertingEbookCardItem';
 import { actionOf, ACCEPT_ATTR } from '../studio/studio';
 import { useApp } from '../app/AppContext';
-import { AmbientOrbs } from '../components/AmbientOrbs';
+import { StudioGlow } from '../components/StudioGlow';
 
 // Fundo da área de arrastar: vai do topo da tela até a base, com 16 px de margem nos quatro lados
 // (o mesmo recuo do menu lateral). O título e o conteúdo da área ficam por cima.
 // A tela começa em (topo do cabeçalho + 60 px) e o conteúdo tem 32 px de margem lateral, daí os recuos.
 const DROPZONE_BG_BOX: React.CSSProperties = {
   top: 'calc(16px - var(--app-header-top) - 60px)',
-  bottom: 0,
-  left: -16,
-  right: -16,
+  left: -28,
+  right: -28,
 };
-// Bordas: somem até a cor de fundo da interface. A máscara é um retângulo de cantos bem arredondados,
-// desfocado, desenhado no tamanho exato da área (assim os cantos do degradê também ficam redondos).
-const FADE_INSET = 104;  // recuo do retângulo (≥ 3× o desfoque, para o degradê chegar a zero na borda)
-const FADE_BLUR = 34;    // desfoque (largura da transição)
-const FADE_RADIUS = 140; // raio dos cantos
-function roundedFadeMask(w: number, h: number): React.CSSProperties {
-  if (w <= 0 || h <= 0) return {};
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`
-    + `<filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${FADE_BLUR}"/></filter>`
-    + `<rect x="${FADE_INSET}" y="${FADE_INSET}" width="${Math.max(0, w - FADE_INSET * 2)}" height="${Math.max(0, h - FADE_INSET * 2)}" rx="${FADE_RADIUS}" fill="#fff" filter="url(#f)"/></svg>`;
-  const url = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
-  return { maskImage: url, WebkitMaskImage: url, maskSize: '100% 100%', WebkitMaskSize: '100% 100%', maskRepeat: 'no-repeat', WebkitMaskRepeat: 'no-repeat' };
-}
-
+// Com livros: o brilho sobe e fica no topo, atrás do título e dos botões do cabeçalho, até um pouco abaixo da linha
+// de adicionar arquivos
+const BAND_EXTRA = 120;
 export function ConverterScreen() {
   const { accentColor, resolvedTheme, t, showToast, playingSnippet, toggleSnippet, phase, setPhase, files, setFiles, fileInputRef, coverColorsMap, outputFolder, fileTypeOption, selectedVoice, setSelectedVoice, setShowCancelModal, cancelModalAnchor, setCancelModalAnchor, setEditingCoverFileId, coverFileInputRef, handleOpenMetadataModal, activeSettingSelector, setActiveSettingSelector, handleFileUpload, handleRetryFile, handleContinueWithoutTranslation, handleContinueWithoutText, handleRetryAllFailed, availableVoices, pauseStudio } = useApp();
   // Sem e-books: a área de arrastar ocupa todo o conteúdo, alinhando a base com a do menu lateral (16 px da borda)
   const showDropzone = phase === 0 || (phase === 1 && files.length === 0);
   const [dropHover, setDropHover] = useState(false);
-  // Tamanho do fundo da área de arrastar, para desenhar a máscara de cantos arredondados
+  useEffect(() => setDropHover(false), [showDropzone]); // a área trocou de lugar: o mouse não está mais sobre ela
   const dropBgRef = useRef<HTMLDivElement>(null);
-  const [dropBgSize, setDropBgSize] = useState({ w: 0, h: 0 });
+  // Altura do brilho: a tela toda sem cards; com livros, só a faixa do topo (até a linha de adicionar arquivos)
+  const bandRowRef = useRef<HTMLButtonElement>(null);
+  const [glowH, setGlowH] = useState({ full: typeof window !== 'undefined' ? window.innerHeight - 32 : 800, band: 340 });
   useEffect(() => {
-    const el = dropBgRef.current;
-    if (!el) return;
-    const update = () => setDropBgSize({ w: Math.round(el.offsetWidth), h: Math.round(el.offsetHeight) });
-    update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [showDropzone]);
-  const dropFade = useMemo(() => roundedFadeMask(dropBgSize.w, dropBgSize.h), [dropBgSize.w, dropBgSize.h]);
+    const measure = () => {
+      const bg = dropBgRef.current, row = bandRowRef.current;
+      const full = window.innerHeight - 32;
+      const band = bg && row ? Math.round(row.getBoundingClientRect().bottom - bg.getBoundingClientRect().top + BAND_EXTRA) : 340;
+      setGlowH(g => (g.full === full && (row ? g.band === band : true)) ? g : { full, band: row ? band : g.band });
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [showDropzone, files.length > 0]);
   return (
     <motion.div
       key="screen-converter"
@@ -67,26 +58,14 @@ export function ConverterScreen() {
           handleFileUpload(evt);
         }
       }}
-      className={`w-full flex flex-col ${showDropzone ? 'relative isolate min-h-[calc(100dvh-var(--app-header-top)-76px)] -mb-8' : ''}`}
+      className={`w-full flex flex-col relative isolate ${showDropzone ? 'min-h-[calc(100dvh-var(--app-header-top)-76px)] -mb-8' : ''}`}
     >
-      {/* Fundo das cores do ícone em movimento, atrás do título e da área de arrastar */}
-      <AnimatePresence>
-        {showDropzone && (
-          <motion.div
-            key="dropzone-bg"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
-            aria-hidden="true"
-            ref={dropBgRef}
-            className="absolute -z-10 pointer-events-none"
-            style={DROPZONE_BG_BOX}
-          >
-            <AmbientOrbs palette="multi" className={`z-0 transition-opacity duration-500 ${dropHover ? 'opacity-100' : 'opacity-85'}`} style={dropFade} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Fundo das cores do ícone em movimento, atrás do título e da área de arrastar. Ao chegar o primeiro livro,
+          sobe como fumaça e fica preso no topo, atrás do cabeçalho */}
+      <div aria-hidden="true" ref={dropBgRef} className="absolute -z-10 pointer-events-none" style={DROPZONE_BG_BOX}>
+        <StudioGlow altura={showDropzone ? glowH.full : glowH.band} alturaCheia={glowH.full} tema={`${resolvedTheme}-${accentColor}`}
+          className={`block w-full transition-opacity duration-300 ${dropHover ? 'opacity-100' : 'opacity-85'}`} />
+      </div>
       {/* Título Principal */}
       <div className="mb-12 max-md:mb-6">
         <h1 className="text-4xl md:text-5xl font-semibold tracking-tight text-[var(--text-main)]">
@@ -133,12 +112,36 @@ export function ConverterScreen() {
         </motion.div>
       )}
 
+      {/* Com livros: a área de arrastar encolhe para uma linha, dentro do brilho do topo */}
+      {!showDropzone && (
+        <motion.button
+          key="dropzone-band"
+          ref={bandRowRef}
+          data-glow-origin
+          type="button"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 520, damping: 38, delay: 0.04 }}
+          onClick={() => fileInputRef.current?.click()}
+          onMouseEnter={() => setDropHover(true)}
+          onMouseLeave={() => setDropHover(false)}
+          className="relative z-10 self-center max-w-full min-h-9 px-6 py-1 mt-6 mb-20 max-md:mb-10 rounded-full cursor-pointer group"
+        >
+          <span className="flex items-center justify-center gap-3 transition-transform duration-500 ease-out group-hover:scale-[1.06]">
+            <span className="text-winblue shrink-0 transition-transform duration-500 ease-out group-hover:scale-[1.15]">
+              <LuUpload size={22} />
+            </span>
+            <span className="text-base font-bold text-[var(--text-main)]">{t.dragDropText}</span>
+          </span>
+        </motion.button>
+      )}
+
       <LayoutGroup id="converter-cards">
       {/* FASE 1: LISTA DE LIVROS CARREGADOS & METADADOS */}
       {phase === 1 && files.length > 0 && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 w-full">
-            <AnimatePresence mode="popLayout" initial={false}>
+            <AnimatePresence mode="popLayout">
               {files.map((file, index) => {
                 const coverUrl = file.customCover || file.cover || getGenericBookCover(file.title || 'Desconhecido', file.author || 'Desconhecido', file.coverColor);
                 const accentColor = file.coverColor || coverColorsMap[file.id] || getGenericCoverColor(undefined, file.filename || file.title || 'Desconhecido');
@@ -160,7 +163,7 @@ export function ConverterScreen() {
                       setFiles(prev => {
                         const next = prev.filter(f => f.id !== file.id);
                         if (next.length === 0) {
-                          setTimeout(() => setPhase(0), 220);
+                          setTimeout(() => setPhase(0), 130);
                         }
                         return next;
                       });
@@ -173,7 +176,7 @@ export function ConverterScreen() {
                     activeSettingSelector={activeSettingSelector}
                     setActiveSettingSelector={setActiveSettingSelector}
                     showToast={showToast}
-                    enterDelay={Math.min(index, 6) * 0.06}
+                    enterDelay={Math.min(index, 6) * 0.035}
                   />
                 );
               })}
@@ -199,7 +202,7 @@ export function ConverterScreen() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 w-full">
-                  <AnimatePresence mode="popLayout" initial={false}>
+                  <AnimatePresence mode="popLayout">
                     {pendingFiles.map((file, index) => {
                       const coverUrl = file.customCover || file.cover || getGenericBookCover(file.title || 'Desconhecido', file.author || 'Desconhecido', file.coverColor);
                       const accentColor = file.coverColor || coverColorsMap[file.id] || getGenericCoverColor(undefined, file.filename || file.title || 'Desconhecido');
@@ -221,7 +224,7 @@ export function ConverterScreen() {
                             setFiles(prev => {
                               const next = prev.filter(f => f.id !== file.id);
                               if (next.length === 0 && convertingFiles.length === 0) {
-                                setTimeout(() => setPhase(0), 220);
+                                setTimeout(() => setPhase(0), 130);
                               }
                               return next;
                             });
@@ -234,7 +237,7 @@ export function ConverterScreen() {
                           activeSettingSelector={activeSettingSelector}
                           setActiveSettingSelector={setActiveSettingSelector}
                           showToast={showToast}
-                          enterDelay={Math.min(index, 6) * 0.06}
+                          enterDelay={Math.min(index, 6) * 0.035}
                         />
                       );
                     })}

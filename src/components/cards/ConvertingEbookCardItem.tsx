@@ -137,7 +137,7 @@ const ConvertingEbookCardItemBase: React.FC<ConvertingEbookCardItemProps> = ({
       exit={CARD_EXIT}
       transition={cardTransition()}
       style={{ borderColor: ambientStyle.borderColor }}
-      className={`p-5 sm:p-6 rounded-3xl backdrop-blur-3xl ${isError ? 'border border-red-500/50' : ''} relative isolate overflow-hidden group transition-[border-color,box-shadow,background-color] w-full select-none`}
+      data-studio-card className={`p-5 sm:p-6 rounded-3xl ${isError ? 'border border-red-500/50' : ''} relative isolate overflow-hidden group transition-[border-color,box-shadow,background-color] w-full select-none`}
     >
       {/* Fundo animado com os tons da capa (efeito do player em tela cheia) */}
       <CoverAmbientBackground color={accentColor} cover={coverUrl} isDark={resolvedTheme === 'dark'} />

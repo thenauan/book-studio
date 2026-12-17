@@ -840,7 +840,7 @@ def _apagar_saida_anterior(caminhos, pasta_destino):
         c = os.path.abspath(str(c))
         pasta = os.path.dirname(c)
         try:
-            if os.path.dirname(pasta) == base and os.path.basename(pasta).endswith("(Audiobook)"):
+            if os.path.dirname(pasta) == base and re.search(r"\(Audiobook\)( \(\d+\))?$", os.path.basename(pasta)):
                 shutil.rmtree(pasta, ignore_errors=True)
             elif pasta == base and os.path.isfile(c) and os.path.splitext(c)[1].lower() in EXTENSOES_AUDIO:
                 os.remove(c)
@@ -1054,10 +1054,15 @@ async def process_file(file_info, config):
                 progresso_final(fracao)
 
         _apagar_saida_anterior(file_info.get("replace_outputs"), pasta_destino)
+        # Conversão interrompida depois de começar a gravar o arquivo final: o que ficou dela sai, para esta não virar
+        # uma cópia "(1)". A marca fica na pasta de trabalho e some quando o livro termina
+        marca_saida = os.path.join(cache_dir, ".saida.json")
+        _apagar_saida_anterior(_ler_json(marca_saida, []), pasta_destino)
         progresso_final(0, 0, len(caps), "arquivos de capítulo gerados" if is_multiple else None,
                         "Gerando os arquivos dos capítulos" if is_multiple else None)
         if is_multiple:
             pasta_livro = get_unique_path(os.path.join(pasta_destino, f"{nome_base} (Audiobook)"))
+            _salvar_json(marca_saida, [os.path.join(pasta_livro, "capitulo")])
             os.makedirs(pasta_livro, exist_ok=True)
 
             async def um_capitulo(i, cap_file, cap):
@@ -1086,6 +1091,7 @@ async def process_file(file_info, config):
                     inicio += dur
             os.makedirs(pasta_destino, exist_ok=True)
             saida = get_unique_path(os.path.join(pasta_destino, f"{nome_base}{ext_saida}"))
+            _salvar_json(marca_saida, [saida])
             # O M4B é codificado por capítulo em paralelo (FFMPEG_PARALELO de uma vez); com vários livros
             # montando ao mesmo tempo, o semáforo do FFmpeg reparte os núcleos entre eles
             async with _sem_ffmpeg:
@@ -1195,6 +1201,8 @@ async def process_file(file_info, config):
         dur_total = sum(duracao_ms(p) for p in gerados if os.path.exists(p) and os.path.splitext(p)[1].lower() in EXTENSOES_AUDIO)
         s = int(dur_total / 1000)
         dur_str = (f"{s // 3600}h {(s % 3600) // 60}m" if s >= 3600 else f"{s // 60}m" if s >= 60 else f"{s}s") if s else ""
+        if os.path.exists(marca_saida):
+            os.remove(marca_saida)
         emit({"type": "done", "fileId": file_id, "paths": gerados, "finalSize": f"{tamanho:.2f} MB", "finalDuration": dur_str, "syncText": sync_text_info, "syncTextError": sync_erro, "missingMetadata": faltando})
 
         # Concluído: o cache deste livro não é mais necessário

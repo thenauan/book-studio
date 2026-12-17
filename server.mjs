@@ -163,7 +163,7 @@ async function startServer() {
   app.get("/api/check-update", async (req, res) => {
     try {
       const currentVersion = req.query.current;
-      const repoUrl = "https://api.github.com/repos/thenauan/audiobook-generator/releases/latest";
+      const repoUrl = "https://api.github.com/repos/thenauan/book-studio/releases/latest";
       const response = await fetch(repoUrl, {
         headers: { "User-Agent": "Audiobook-Generator-App" }
       });
@@ -651,7 +651,7 @@ async function startServer() {
       res.status(500).json({ error: String(e) });
     }
   });
-  const RELEASES_API = "https://api.github.com/repos/thenauan/audiobook-generator/releases/latest";
+  const RELEASES_API = "https://api.github.com/repos/thenauan/book-studio/releases/latest";
   const APP_ROOT = process.cwd();
   const versaoAtual = () => {
     try {
@@ -713,7 +713,7 @@ async function startServer() {
       if (!asset) return falhar(`A vers\xE3o ${versao} n\xE3o tem o arquivo ${nomeZip}.`);
       atualizacao.version = versao;
       const zipPath = path.join(os.tmpdir(), `audiobook-generator-${versao}.zip`);
-      const dl = await fetch(asset.browser_download_url, { headers: { "User-Agent": "BookStudio (+https://github.com/thenauan/audiobook-generator)" } });
+      const dl = await fetch(asset.browser_download_url, { headers: { "User-Agent": "BookStudio (+https://github.com/thenauan/book-studio)" } });
       if (!dl.ok || !dl.body) return falhar(`Falha no download (${dl.status}).`);
       const total = Number(dl.headers.get("content-length")) || asset.size || 0;
       const saida = fs.createWriteStream(zipPath);
@@ -1426,7 +1426,7 @@ ${stderrTail.trim().split("\n").slice(-25).join("\n") || "(nenhuma mensagem)"}`
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 45e3);
       try {
-        return await fetch(url, { headers: { "User-Agent": "BookStudio (+https://github.com/thenauan/audiobook-generator)" }, signal: ctrl.signal });
+        return await fetch(url, { headers: { "User-Agent": "BookStudio (+https://github.com/thenauan/book-studio)" }, signal: ctrl.signal });
       } finally {
         clearTimeout(timer);
       }
@@ -1451,7 +1451,7 @@ ${stderrTail.trim().split("\n").slice(-25).join("\n") || "(nenhuma mensagem)"}`
     }
     if (!host || !(hostPermitido(url) || host.endsWith(".mzstatic.com"))) return res.status(400).end();
     try {
-      const r = await fetch(url, { headers: { "User-Agent": "BookStudio (+https://github.com/thenauan/audiobook-generator)" }, signal: AbortSignal.timeout(2e4) });
+      const r = await fetch(url, { headers: { "User-Agent": "BookStudio (+https://github.com/thenauan/book-studio)" }, signal: AbortSignal.timeout(2e4) });
       const tipo = r.headers.get("content-type") || "";
       if (!r.ok || !tipo.startsWith("image/") || tipo.includes("svg") || /notfound/i.test(r.url)) return res.status(404).end();
       res.set("Cache-Control", "public, max-age=604800").type(tipo).send(Buffer.from(await r.arrayBuffer()));
@@ -1463,7 +1463,7 @@ ${stderrTail.trim().split("\n").slice(-25).join("\n") || "(nenhuma mensagem)"}`
     const url = String(req.body?.url || "");
     if (!hostPermitido(url)) return res.status(400).json({ error: "Endere\xE7o n\xE3o permitido." });
     try {
-      const r = await fetch(url, { headers: { "User-Agent": "BookStudio (+https://github.com/thenauan/audiobook-generator)" }, redirect: "follow" });
+      const r = await fetch(url, { headers: { "User-Agent": "BookStudio (+https://github.com/thenauan/book-studio)" }, redirect: "follow" });
       if (!r.ok || !r.body) return res.status(502).json({ error: `O download falhou (${r.status}).` });
       const pasta = path.join(studioDir, "explorar");
       fs.mkdirSync(pasta, { recursive: true });

@@ -1584,3 +1584,8 @@ html.dark [data-header-like] {
 }
 [data-card-id][data-revealed="true"] { animation: card-revelado 1.6s cubic-bezier(0.34, 1.56, 0.64, 1) both; z-index: 5; }
 @media (prefers-reduced-motion: reduce) { [data-card-id][data-revealed="true"] { animation: none; } }
+
+/* Cards do Estúdio: o fundo deles já é liso e desfocado, então o vidro dos botões internos não muda nada na tela e só
+   pesava nas animações */
+[data-studio-card] { will-change: transform, opacity; } /* camada própria: mover e ampliar não redesenha o card */
+[data-studio-card] [class*="backdrop-blur"] { -webkit-backdrop-filter: none; backdrop-filter: none; }

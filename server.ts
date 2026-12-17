@@ -190,7 +190,7 @@ async function startServer() {
     try {
       const currentVersion = req.query.current as string;
       // Quando você criar o repositório, garanta que o nome seja 'audiobook-generator' ou altere a URL abaixo:
-      const repoUrl = "https://api.github.com/repos/thenauan/audiobook-generator/releases/latest";
+      const repoUrl = "https://api.github.com/repos/thenauan/book-studio/releases/latest";
       
       const response = await fetch(repoUrl, {
         headers: { "User-Agent": "Audiobook-Generator-App" }
@@ -688,7 +688,7 @@ async function startServer() {
   // ===== Atualizações (GitHub Releases) =====
   // Procura a versão mais recente, baixa o zip do sistema, extrai por cima da pasta do app (updater.py) e roda
   // "npm install" se as dependências mudaram. A versão nova passa a valer depois de reiniciar o app.
-  const RELEASES_API = 'https://api.github.com/repos/thenauan/audiobook-generator/releases/latest';
+  const RELEASES_API = 'https://api.github.com/repos/thenauan/book-studio/releases/latest';
   const APP_ROOT = process.cwd();
   const versaoAtual = () => {
     try { return String(JSON.parse(fs.readFileSync(path.join(APP_ROOT, 'package.json'), 'utf8')).version || '0.0.0'); }
@@ -747,7 +747,7 @@ async function startServer() {
 
       // Download com progresso
       const zipPath = path.join(os.tmpdir(), `audiobook-generator-${versao}.zip`);
-      const dl = await fetch(asset.browser_download_url, { headers: { 'User-Agent': 'BookStudio (+https://github.com/thenauan/audiobook-generator)' } });
+      const dl = await fetch(asset.browser_download_url, { headers: { 'User-Agent': 'BookStudio (+https://github.com/thenauan/book-studio)' } });
       if (!dl.ok || !dl.body) return falhar(`Falha no download (${dl.status}).`);
       const total = Number(dl.headers.get('content-length')) || asset.size || 0;
       const saida = fs.createWriteStream(zipPath);
@@ -1436,7 +1436,7 @@ async function startServer() {
     const buscar = async () => {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 45000);
-      try { return await fetch(url, { headers: { 'User-Agent': 'BookStudio (+https://github.com/thenauan/audiobook-generator)' }, signal: ctrl.signal }); } finally { clearTimeout(timer); }
+      try { return await fetch(url, { headers: { 'User-Agent': 'BookStudio (+https://github.com/thenauan/book-studio)' }, signal: ctrl.signal }); } finally { clearTimeout(timer); }
     };
     try {
       const r = await buscar().catch(() => buscar());
@@ -1456,7 +1456,7 @@ async function startServer() {
     try { const u = new URL(url); if (u.protocol === 'https:') host = u.hostname; } catch { /* inválido */ }
     if (!host || !(hostPermitido(url) || host.endsWith('.mzstatic.com'))) return res.status(400).end();
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'BookStudio (+https://github.com/thenauan/audiobook-generator)' }, signal: AbortSignal.timeout(20000) });
+      const r = await fetch(url, { headers: { 'User-Agent': 'BookStudio (+https://github.com/thenauan/book-studio)' }, signal: AbortSignal.timeout(20000) });
       const tipo = r.headers.get('content-type') || '';
       if (!r.ok || !tipo.startsWith('image/') || tipo.includes('svg') || /notfound/i.test(r.url)) return res.status(404).end();
       res.set('Cache-Control', 'public, max-age=604800').type(tipo).send(Buffer.from(await r.arrayBuffer()));
@@ -1467,7 +1467,7 @@ async function startServer() {
     const url = String(req.body?.url || '');
     if (!hostPermitido(url)) return res.status(400).json({ error: 'Endereço não permitido.' });
     try {
-      const r = await fetch(url, { headers: { 'User-Agent': 'BookStudio (+https://github.com/thenauan/audiobook-generator)' }, redirect: 'follow' });
+      const r = await fetch(url, { headers: { 'User-Agent': 'BookStudio (+https://github.com/thenauan/book-studio)' }, redirect: 'follow' });
       if (!r.ok || !r.body) return res.status(502).json({ error: `O download falhou (${r.status}).` });
       const pasta = path.join(studioDir, 'explorar');
       fs.mkdirSync(pasta, { recursive: true });

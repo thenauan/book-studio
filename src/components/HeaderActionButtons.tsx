@@ -21,6 +21,8 @@ export interface HeaderAction extends MobileHeaderAction {
   disabled?: boolean;
   // Um elemento próprio no lugar do botão (ex.: a barra de filtros da Biblioteca)
   custom?: React.ReactNode;
+  // Ação principal da tela com luz própria (o botão de começar do Estúdio)
+  glow?: boolean;
 }
 
 const base = "w-9 h-9 flex items-center justify-center rounded-full shadow-xl backdrop-blur-3xl transition-[background-color,border-color,box-shadow,color] duration-200 cursor-pointer [&_svg]:text-inherit";
@@ -78,9 +80,15 @@ export function HeaderActionButtons({ actions }: { actions: HeaderAction[] }) {
                 base,
                 TONES[tone],
                 action.text && "w-auto px-4 gap-2 text-xs font-semibold",
-                action.disabled && "cursor-not-allowed hover:bg-card/75 hover:shadow-xl"
+                action.disabled && "cursor-not-allowed hover:bg-card/75 hover:shadow-xl",
+                action.glow && !action.disabled && "relative bg-winblue/20 text-winblue hover:bg-winblue/30 ring-1 ring-inset ring-winblue/70 shadow-[0_0_16px_rgba(var(--winblue-rgb),0.45),inset_0_0_10px_rgba(var(--winblue-rgb),0.25)] px-5 text-[13px]"
               )}
             >
+              {action.glow && !action.disabled && (
+                <motion.span aria-hidden="true" className="absolute -inset-1 -z-10 rounded-full ring-2 ring-winblue/60 blur-[6px] pointer-events-none"
+                  animate={{ opacity: [0.4, 0.9, 0.4] }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }} />
+              )}
               {action.icon}
               {action.text && <span>{action.text}</span>}
             </motion.button>

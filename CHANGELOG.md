@@ -1,10 +1,24 @@
 # Changelog
 
-All notable changes to **Audiobook Generator** — the free ebook to audiobook converter (EPUB, PDF, MOBI, AZW3, TXT → M4B, MP3).
+All notable changes to **BookStudio** (formerly **Audiobook Generator**) — the free ebook to audiobook converter (EPUB, PDF, MOBI, AZW3, TXT → M4B, MP3).
 
-[⬇️ Download the latest version](https://github.com/thenauan/audiobook-generator/releases/latest)
+[⬇️ Download the latest version](https://github.com/thenauan/book-studio/releases/latest)
 
 ---
+
+## [2.1.0] — 2026-12-17
+
+### Added
+- **Studio:** a new book comes out of the light effect and grows into its place, always at the top of the list.
+
+### Changed
+- **The light follows the list:** it fills the Studio when it is empty, rises behind the title when the first book arrives and comes back when the list is empty.
+- **Add files** moved from the header to a line inside the light.
+- The **Convert** button is transparent, with a glow on its edge.
+- **Much smoother Studio:** adding and removing books is fast and fluid. The light and the card backgrounds are now drawn on a small canvas instead of stacked blurs.
+
+### Fixed
+- **Duplicate files:** resuming a conversion that was interrupted replaces its unfinished file instead of creating a copy with "(1)" in the name.
 
 ## [2.0.1] — 2026-12-10
 
@@ -248,6 +262,6 @@ All notable changes to **Audiobook Generator** — the free ebook to audiobook c
 
 - Standardized executables and new installer for Windows, macOS and Linux.
 
-[1.2.0]: https://github.com/thenauan/audiobook-generator/releases/tag/1.2.0
-[1.1.0]: https://github.com/thenauan/audiobook-generator/releases/tag/1.1.0
-[1.0.0]: https://github.com/thenauan/audiobook-generator/releases/tag/1.0.0
+[1.2.0]: https://github.com/thenauan/book-studio/releases/tag/1.2.0
+[1.1.0]: https://github.com/thenauan/book-studio/releases/tag/1.1.0
+[1.0.0]: https://github.com/thenauan/book-studio/releases/tag/1.0.0

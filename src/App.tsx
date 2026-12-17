@@ -104,7 +104,7 @@ export default function App() {
 
       <main className="flex-1 min-w-0 h-full bg-transparent flex flex-col relative z-20">
         {/* Desfoque progressivo atrás do cabeçalho (aparece ao rolar) */}
-        <div ref={headerBlurRef} aria-hidden="true" className="apple-header-blur fixed inset-x-0 top-0" style={{ ['--header-blur' as any]: 0 }}>
+        <div ref={headerBlurRef} aria-hidden="true" className="apple-header-blur fixed inset-x-0 top-0" style={{ ['--header-blur' as any]: 0, visibility: 'hidden' }}>
           <div className="apple-blur-layer" />
           <div className="apple-blur-layer" />
           <div className="apple-blur-layer" />

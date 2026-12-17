@@ -18,7 +18,7 @@ import { LANGUAGES, languageByName, translationTargets, targetLanguageName, appL
 import { RiTranslateAi2 } from 'react-icons/ri';
 import { GENRES, SUBGENRES, genreSelectorOptions, splitGenres, joinGenres } from '../../data/genres';
 import { voiceOptions as buildVoiceOptions } from '../../data/voiceOptions';
-import { CARD_ANIMATE, CARD_EXIT, CARD_INITIAL, cardTransition, ebookLayoutId } from './cardMotion';
+import { CARD_EXIT, ebookLayoutId, useCardEntrance } from './cardMotion';
 
 export interface EbookCardItemProps {
   file: AppFile;
@@ -64,6 +64,8 @@ export const EbookCardItem: React.FC<EbookCardItemProps> = ({
   const coverUrl = file.customCover || file.cover || getGenericBookCover(file.title || 'Desconhecido', file.author || 'Desconhecido', file.coverColor);
   const ambientStyle = getCoverAmbientStyle(accentColor, resolvedTheme === 'dark', isError);
 
+  const cardRef = useRef<HTMLDivElement>(null);
+  const entrada = useCardEntrance(file.id, enterDelay, cardRef);
   const tagsScrollRef = useRef<HTMLDivElement>(null);
   const [expectationsAnchor, setExpectationsAnchor] = useState<HTMLElement | null>(null);
 
@@ -176,14 +178,15 @@ export const EbookCardItem: React.FC<EbookCardItemProps> = ({
 
   return (
     <motion.div 
+      ref={cardRef}
       layout="position"
       layoutId={ebookLayoutId(file.id)}
-      initial={CARD_INITIAL}
-      animate={CARD_ANIMATE}
+      initial={entrada.initial}
+      animate={entrada.animate}
       exit={CARD_EXIT}
-      transition={cardTransition(enterDelay)}
+      transition={entrada.transition}
       style={{ borderColor: ambientStyle.borderColor }}
-      className={`p-5 sm:p-6 rounded-3xl backdrop-blur-3xl ${isError ? 'border border-red-500/50' : ''} relative isolate overflow-hidden group transition-[border-color,box-shadow,background-color] w-full`}
+      data-studio-card className={`p-5 sm:p-6 rounded-3xl ${isError ? 'border border-red-500/50' : ''} relative isolate overflow-hidden group transition-[border-color,box-shadow,background-color] w-full`}
     >
       {/* Fundo animado com os tons da capa (efeito do player em tela cheia) */}
       <CoverAmbientBackground color={accentColor} cover={coverUrl} isDark={resolvedTheme === 'dark'} />

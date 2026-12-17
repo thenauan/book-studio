@@ -251,6 +251,8 @@ export function useAppState() {
     // A opacidade vai em cada camada (e não no contêiner): um "pai" com opacidade abaixo de 1 vira a
     // "raiz" do desfoque e as camadas deixam de desfocar o conteúdo atrás (Chrome/Safari)
     headerBlurRef.current?.style.setProperty('--header-blur', String(Math.max(0, Math.min(1, scrollTop / 28))));
+    // Sem rolagem, as seis camadas de desfoque não aparecem: escondidas de vez, não pesam nas animações da tela
+    if (headerBlurRef.current) headerBlurRef.current.style.visibility = scrollTop > 0 ? 'visible' : 'hidden';
   };
   useEffect(() => {
     setHeaderBlurProgress(0);
@@ -2270,7 +2272,7 @@ export function useAppState() {
       });
     }
 
-    setFiles(prev => [...prev, ...newFiles]);
+    setFiles(prev => [...newFiles, ...prev]); // os novos entram no topo da lista
     setPhase(prev => (prev === 2 ? 2 : 1));
     navigateTo('converter');
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -3160,9 +3162,7 @@ export function useAppState() {
       // Pendentes: os carregados que ainda não foram convertidos
       const pendingFiles = phase === 2 ? files.filter(f => f.status === 'idle') : files;
       const lendoMetadados = pendingFiles.some(f => f.metadataStatus === 'loading');
-      if (files.length > 0) {
-        actions.push({ id: 'add-files', icon: <Upload size={16} />, label: t.addFiles || 'Adicionar arquivos', onClick: () => fileInputRef.current?.click() });
-      }
+      // Adicionar arquivos fica na faixa de luz do topo do Estúdio, não no cabeçalho
       // Converter só aparece com pelo menos um e-book ainda não convertido
       if (pendingFiles.length > 0) {
         // O nome segue as ações da fila: "Converter" (conversões), "Gerar" (texto sincronizado, e-book do áudio) ou os dois
@@ -3173,7 +3173,7 @@ export function useAppState() {
         // Falta um arquivo que a ação precisa (o e-book do texto sincronizado com o livro): não dá para começar
         const semPar = pendingFiles.find(f => actionOf(f) === 'sync' && (f.studio?.syncMode || 'ambos') !== 'audio' && !f.studio?.pairedPath && !(f.studio?.pairedId && files.some(x => x.id === f.studio?.pairedId)));
         actions.push({
-          id: 'convert', icon: <AiStarsIcon size={15} />, text: nome,
+          id: 'convert', icon: <AiStarsIcon size={15} />, text: nome, glow: true,
           label: lendoMetadados ? 'Carregando metadados do e-book…' : semPar ? `Carregue o e-book de "${semPar.title}" na tag "E-book"` : nome,
           tone: 'accent',
           // Enquanto algum arquivo ainda está sendo lido, ou falta o e-book de um texto sincronizado, não dá para começar
@@ -3267,7 +3267,7 @@ export function useAppState() {
       metadataStatus: meta.title ? 'loaded' : 'loading', metadataPartial: true, diskPath, kind, action,
       studio: { ...(kind === 'audio' ? { audioFormat: 'm4b', syncMode: 'ambos' as const } : { targetLang: trTarget, ebookFormat: 'epub' }), ...(meta.studio || {}) },
     };
-    setFiles(prev => [...prev, f]);
+    setFiles(prev => [f, ...prev]);
     setPhase(p => (p === 0 ? 1 : p));
     navigateTo('converter');
     // Áudio: duração e capítulos vêm sempre do arquivo
