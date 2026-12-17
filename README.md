@@ -20,6 +20,8 @@
 - 💡 **Books come out of the light**: add a book to the Studio and its card grows out of the color effect into the top of the list.
 - 🌊 **The light follows the list**: it fills the empty Studio, rises behind the title when books arrive and returns when the list is empty.
 - ➕ **Add files right on the screen**, inside the light, and a Convert button with a glowing edge.
+- 🎨 **Accent colors from the icon**: blues and teals.
+- 🧩 **Other apps** now lists the Audiobook Player and the new VideoStudio.
 - ⚡ **Much smoother**: adding and removing books is fast and fluid.
 - 🧹 **No more duplicate files**: resuming an interrupted conversion replaces the unfinished file instead of creating a "(1)" copy.
 

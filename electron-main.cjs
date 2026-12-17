@@ -29,7 +29,7 @@ if (!app.requestSingleInstanceLock()) {
 // Tela de abertura enquanto o servidor local inicia (no lugar de uma janela branca)
 function splashHtml(message, isError = false) {
     // O título do app: símbolo e "Generator" colados e da mesma altura (como no menu lateral)
-    const icon = '<svg viewBox="258 253 812 692" style="height:0.72em;width:auto" fill="currentColor" aria-hidden="true"><path d="M261 652a35 35 0 0 1 70 0v55a35 35 0 0 1 -70 0zM365 588a35 35 0 0 1 70 0v179a35 35 0 0 1 -70 0zM478 511a35 35 0 0 1 70 0v324a35 35 0 0 1 -70 0zM592 432a35 35 0 0 1 70 0v476a35 35 0 0 1 -70 0zM707 511a35 35 0 0 1 70 0v324a35 35 0 0 1 -70 0zM820 588a35 35 0 0 1 70 0v179a35 35 0 0 1 -70 0zM923 652a35 35 0 0 1 70 0v55a35 35 0 0 1 -70 0zM898 255Q913.73 364.62 1019 381Q913.73 397.38 898 507Q882.27 397.38 777 381Q882.27 364.62 898 255zM1007 475Q1015.06 528.94 1069 537Q1015.06 545.06 1007 599Q998.94 545.06 945 537Q998.94 528.94 1007 475z"/></svg>';
+    const icon = '<svg viewBox="0 0 130 100" style="height:0.72em;width:auto" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M65 12C53 3 34 -1 12 1Q0 2 0 14V75Q0 87 12 86C34 84 52 88 65 100C78 88 96 84 118 86Q130 87 130 75V14Q130 2 118 1C96 -1 77 3 65 12ZM61.6 15.4A3.4 3.4 0 0 1 68.4 15.4C68.4 37.6 79.4 48.6 101.6 48.6A3.4 3.4 0 0 1 101.6 55.4C79.4 55.4 68.4 66.4 68.4 88.6A3.4 3.4 0 0 1 61.6 88.6C61.6 66.4 50.6 55.4 28.4 55.4A3.4 3.4 0 0 1 28.4 48.6C50.6 48.6 61.6 37.6 61.6 15.4Z"/></svg>';
     const safe = String(message).replace(/[<>&]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;' }[c]));
     return `<!doctype html><html><head><meta charset="utf-8"><style>
         html,body{margin:0;height:100%;background:#000;color:#f5f5f7;font-family:"Segoe UI",-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
@@ -182,6 +182,11 @@ app.whenReady().then(() => {
             preload: path.join(__dirname, 'preload.cjs')
         }
     });
+    // Barra de tarefas: o Windows lê o .ico e escolhe o desenho do tamanho exato da escala da tela (sem isso, reduz o
+    // ícone da janela e ele fica borrado)
+    if (process.platform === 'win32') {
+        try { mainWindow.setAppDetails({ appId: 'com.thenauan.audiobookgenerator', appIconPath: path.join(__dirname, 'public', 'icon.ico'), appIconIndex: 0 }); } catch (e) {}
+    }
     // Links externos (ex.: GitHub em Outros Apps) abrem no navegador padrão, não numa janela do app
     mainWindow.webContents.setWindowOpenHandler(({ url }) => {
         if (/^https:\/\//i.test(url)) shell.openExternal(url);

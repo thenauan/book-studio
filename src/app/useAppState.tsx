@@ -17,7 +17,7 @@ import { installTouchMenus } from '../components/touchMenu';
 import { installScrollFades } from '../components/scrollFade';
 import { setUiLanguage } from '../i18n';
 import { applyInterfaceLanguage, AVISO_TRADUCAO_AUTOMATICA } from '../lib/autoTranslate';
-import { ACCENT_COLORS, DEFAULT_ACCENT } from '../lib/accentColors';
+import { ACCENT_COLORS, DEFAULT_ACCENT, accentValida } from '../lib/accentColors';
 import { HELP_TOPICS } from '../data/helpTopics';
 import { isAudioFormat, audioFormatFromPath, type AudioFormat, type AudioQuality } from './audioFormats';
 import { clearButtonCoverAnchorCache } from '../components/Popovers';
@@ -91,11 +91,7 @@ export function useAppState() {
 
   const [accentColor, setAccentColor] = useState<string>(() => {
     if (typeof window === 'undefined') return DEFAULT_ACCENT;
-    const salvo = safeGet('app_accent_color') || DEFAULT_ACCENT;
-    // Cores que saíram: esmeralda vira verde; ciano volta ao azul
-    const antigo: Record<string, string> = { emerald: 'green', cyan: 'blue' };
-    const cor = antigo[salvo] || salvo;
-    return ACCENT_COLORS[cor] ? cor : DEFAULT_ACCENT;
+    return accentValida(safeGet('app_accent_color'));
   });
 
   // Tema Claro / Escuro / Sistema

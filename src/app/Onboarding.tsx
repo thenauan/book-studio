@@ -65,6 +65,8 @@ const PAGE_MOTION = {
 };
 
 const pill = "h-8 pl-3.5 pr-2.5 rounded-full bg-card/75 backdrop-blur-3xl shadow-sm text-[var(--text-main)] hover:bg-[var(--hover-fill)] flex items-center gap-1.5 text-xs font-semibold transition-all shrink-0 cursor-pointer [&_svg]:text-inherit";
+// Idioma nas boas-vindas: na cor de destaque, como os botões (e como no Audiobook Player)
+const langPill = "h-8 pl-3.5 pr-2.5 rounded-full bg-winblue/20 text-winblue hover:bg-winblue/30 shadow-sm flex items-center gap-1.5 text-xs font-semibold transition-all shrink-0 cursor-pointer [&_svg]:text-inherit";
 const secondaryBtn = "h-11 px-5 rounded-full shadow-md bg-card/75 backdrop-blur-3xl text-[var(--text-main)] hover:bg-[var(--hover-fill)] text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer [&_svg]:text-inherit";
 const primaryBtn = "h-11 px-5 rounded-full shadow-md bg-winblue/20 text-winblue hover:bg-winblue/30 text-sm font-semibold flex items-center gap-2 transition-all cursor-pointer [&_svg]:text-inherit";
 
@@ -241,7 +243,7 @@ export function Onboarding() {
               Crie audiobooks com vozes neurais, traduza e converta e-books, e gere o texto sincronizado dos seus audiobooks. Tudo num lugar só.
             </p>
 
-            <div className="mt-9 w-full settings-list-row py-3 px-4 rounded-[32px] bg-card/60 backdrop-blur-xl flex items-center justify-between gap-4 text-left">
+            <div data-accent-row className="mt-9 w-full settings-list-row py-3 px-4 rounded-[32px] shadow-md flex items-center justify-between gap-4 text-left">
               <div className="flex items-center gap-3.5 min-w-0">
                 <div className="w-10 h-10 rounded-full bg-winblue/10 text-winblue flex items-center justify-center shrink-0"><Globe size={20} /></div>
                 <div className="flex flex-col min-w-0">
@@ -252,7 +254,7 @@ export function Onboarding() {
               <motion.button
                 animate={activeSettingSelector?.id === 'ob-lang' ? { scale: 1.22, opacity: 0, pointerEvents: 'none' } : { scale: 1, opacity: 1, pointerEvents: 'auto' }}
                 onClick={languageSelector}
-                className={pill}
+                className={langPill}
               >
                 <span>{language.flag} {language.label}</span>
                 <ChevronDown size={14} className="-mr-0.5" />

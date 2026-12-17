@@ -1,12 +1,17 @@
-// Cor de destaque. Azul: no modo claro um pouco mais escuro que o de sistema (#007AFF), para ler bem sobre fundo branco.
-// Azul e laranja: cores de sistema da Apple (tom do modo claro, do escuro e as versões de
-// "Aumentar contraste"). As demais em tons sóbrios: menos saturados e menos claros que as de sistema
+// Cor de destaque: só cores da paleta do próprio app (azuis e verdes-azulados).
+// hex: tema claro (legível sobre branco); dark: tema escuro; sober*: com "Aumentar contraste" do sistema
 export const DEFAULT_ACCENT = 'blue';
 export const ACCENT_COLORS: Record<string, { name: string; hex: string; dark: string; soberLight: string; soberDark: string }> = {
   blue: { name: 'Azul', hex: '#0066CC', dark: '#0A84FF', soberLight: '#0040DD', soberDark: '#409CFF' },
-  orange: { name: 'Laranja', hex: '#FF9500', dark: '#FF9F0A', soberLight: '#C93400', soberDark: '#FFB340' },
-  purple: { name: 'Roxo', hex: '#7E57A8', dark: '#9E7CC4', soberLight: '#5F3F85', soberDark: '#BBA0DA' },
-  green: { name: 'Verde', hex: '#3D8458', dark: '#56A473', soberLight: '#2A6340', soberDark: '#7DC496' },
-  red: { name: 'Vermelho', hex: '#B9473F', dark: '#CF6359', soberLight: '#93322B', soberDark: '#E48D85' },
-  pink: { name: 'Rosa', hex: '#B4506C', dark: '#CB6F88', soberLight: '#8E3A52', soberDark: '#E199AD' },
+  sky: { name: 'Azul-claro', hex: '#0077B6', dark: '#4DB5FF', soberLight: '#005A8C', soberDark: '#85CCFF' },
+  navy: { name: 'Azul-marinho', hex: '#1B4585', dark: '#6C93D6', soberLight: '#12305E', soberDark: '#9BB7E6' },
+  cyan: { name: 'Ciano', hex: '#007A8A', dark: '#32C5DB', soberLight: '#005B68', soberDark: '#74DCEB' },
+  teal: { name: 'Verde-azulado', hex: '#0B7A6F', dark: '#2BC4B0', soberLight: '#075A52', soberDark: '#6FDCCD' },
+};
+// Cores que saíram da lista: cada uma vira a mais próxima das atuais
+const ANTIGAS: Record<string, string> = { green: 'teal', emerald: 'teal' };
+/** A cor gravada, se ainda existe; senão a equivalente atual */
+export const accentValida = (cor: string | null | undefined): string => {
+  const c = cor || DEFAULT_ACCENT;
+  return ACCENT_COLORS[c] ? c : ANTIGAS[c] || DEFAULT_ACCENT;
 };

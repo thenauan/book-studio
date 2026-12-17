@@ -15,6 +15,9 @@ All notable changes to **BookStudio** (formerly **Audiobook Generator**) — the
 - **The light follows the list:** it fills the Studio when it is empty, rises behind the title when the first book arrives and comes back when the list is empty.
 - **Add files** moved from the header to a line inside the light.
 - The **Convert** button is transparent, with a glow on its edge.
+- **Accent colors from the icon:** blue, light blue, navy, cyan and teal. A color that left the list becomes the closest one.
+- **Other apps** shows the Audiobook Player and the new **VideoStudio**, with their icons.
+- The language on the welcome screen uses the accent color, like the buttons.
 - **Much smoother Studio:** adding and removing books is fast and fluid. The light and the card backgrounds are now drawn on a small canvas instead of stacked blurs.
 
 ### Fixed

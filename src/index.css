@@ -1317,6 +1317,9 @@ html.lite .onboarding-footer-blur { display: none; }
 }
 /* Linha com botão de pop-up: a linha inteira abre o pop-up */
 .settings-list-row:has(button[data-popup-trigger]) { cursor: pointer; }
+/* Idioma nas boas-vindas: a linha na cor de destaque, como os botões (e como no Audiobook Player) */
+.settings-list-row[data-accent-row] { background-color: rgba(var(--winblue-rgb), 0.16) !important; }
+@media (hover: hover) { .settings-list-row[data-accent-row]:hover { background-color: rgba(var(--winblue-rgb), 0.24) !important; } }
 @media (hover: hover) {
   .settings-list-row:hover {
     background-color: var(--ios-row-strong) !important;

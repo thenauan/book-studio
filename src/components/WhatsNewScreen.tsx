@@ -29,8 +29,8 @@ RELEASE_NOTES['2.0.1'] = {
 
 // 2.1.0: as novidades dela e, para quem vem da 1.6, as da 2.0
 RELEASE_NOTES['2.1.0'] = {
-  pt: ['Estúdio: o livro novo sai do efeito de luz e entra no topo da lista', 'A luz sobe para o topo quando há livros e volta quando a lista esvazia', 'Adicionar arquivos fica dentro da luz, na própria tela', 'Botão Converter com brilho na borda', 'Animações bem mais rápidas e fluidas', 'Continuar uma conversão interrompida não cria mais cópias do arquivo', ...RELEASE_NOTES['2.0.0'].pt],
-  en: ['Studio: a new book comes out of the light and lands at the top of the list', 'The light rises to the top when there are books and returns when the list is empty', 'Add files from inside the light, right on the screen', 'Convert button with a glowing edge', 'Much faster and smoother animations', 'Resuming an interrupted conversion no longer creates copies of the file', ...RELEASE_NOTES['2.0.0'].en],
+  pt: ['Estúdio: o livro novo sai do efeito de luz e entra no topo da lista', 'A luz sobe para o topo quando há livros e volta quando a lista esvazia', 'Adicionar arquivos fica dentro da luz, na própria tela', 'Botão Converter com brilho na borda', 'Animações bem mais rápidas e fluidas', 'Cores de destaque nos tons do ícone: azuis e verdes-azulados', 'Outros apps mostra o Audiobook Player e o novo VideoStudio', 'Continuar uma conversão interrompida não cria mais cópias do arquivo', ...RELEASE_NOTES['2.0.0'].pt],
+  en: ['Studio: a new book comes out of the light and lands at the top of the list', 'The light rises to the top when there are books and returns when the list is empty', 'Add files from inside the light, right on the screen', 'Convert button with a glowing edge', 'Much faster and smoother animations', 'Accent colors in the icon\'s tones: blues and teals', 'Other apps shows the Audiobook Player and the new VideoStudio', 'Resuming an interrupted conversion no longer creates copies of the file', ...RELEASE_NOTES['2.0.0'].en],
 };
 
 const KEY = 'app_last_seen_version';

@@ -27,4 +27,18 @@ export const OTHER_APPS: OtherApp[] = [
       ['Licença', 'MIT'],
     ],
   },
+  {
+    id: 'video-studio',
+    name: 'VideoStudio',
+    owner: 'thenauan',
+    icon: '/apps/video-studio.png',
+    url: 'https://github.com/thenauan/video-studio',
+    appUrl: 'https://github.com/thenauan/video-studio/releases/latest',
+    description: 'Baixa, converte, corta, legenda e transcreve vídeos e áudios de mais de mil sites.',
+    details: [
+      ['Plataformas', 'Windows, macOS, Linux'],
+      ['Idiomas', 'PT, EN e tradução automática'],
+      ['Licença', 'MIT'],
+    ],
+  },
 ];
