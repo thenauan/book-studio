@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
-import { Globe, Info, MoreHorizontal } from 'lucide-react';
+import { Download, Globe, Info, MoreHorizontal } from 'lucide-react';
 import { FaGithub } from 'react-icons/fa';
 import { transicaoConteudo } from '../navigation/transitions';
 import { useApp } from '../app/AppContext';
@@ -50,19 +50,19 @@ export function OtherAppsScreen() {
                   draggable={false}
                   className="w-full h-full aspect-square object-cover rounded-full transition-transform duration-500 group-hover/appcard:scale-105"
                 />
-                {/* Ao passar o mouse: botão para abrir o app na web (mesmo estilo do play dos audiobooks) */}
+                {/* Ao passar o mouse: abrir na web (só quem tem site) ou baixar no GitHub (mesmo estilo do play dos audiobooks) */}
                 <div className="absolute inset-0 bg-black/30 opacity-0 group-hover/appcard:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
                   <motion.button
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      openUrl(item.appUrl);
+                      openUrl(item.webUrl || item.downloadUrl);
                     }}
-                    title="Abrir app na web"
-                    aria-label={`Abrir ${item.name} na web`}
+                    title={item.webUrl ? 'Abrir app na web' : 'Baixar no GitHub'}
+                    aria-label={item.webUrl ? `Abrir ${item.name} na web` : `Baixar ${item.name} no GitHub`}
                     className="w-13 h-13 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-2xl shadow-2xl flex items-center justify-center text-white pointer-events-auto cursor-pointer"
                   >
-                    <Globe size={24} />
+                    {item.webUrl ? <Globe size={24} /> : <Download size={24} />}
                   </motion.button>
                 </div>
               </div>
@@ -130,11 +130,16 @@ export function OtherAppsScreen() {
                   </div>
                 ) : (
                   <div className="flex flex-col space-y-0.5 p-2">
-                    <MenuOptionItem icon={<Globe size={14} />} onClick={() => { openUrl(menu.item.appUrl); closeMenu(); }}>
-                      Abrir app na web
+                    {menu.item.webUrl && (
+                      <MenuOptionItem icon={<Globe size={14} />} onClick={() => { openUrl(menu.item.webUrl!); closeMenu(); }}>
+                        Abrir app na web
+                      </MenuOptionItem>
+                    )}
+                    <MenuOptionItem icon={<Download size={14} />} onClick={() => { openUrl(menu.item.downloadUrl); closeMenu(); }}>
+                      Baixar no GitHub
                     </MenuOptionItem>
                     <MenuOptionItem icon={<FaGithub size={14} />} onClick={() => { openUrl(menu.item.url); closeMenu(); }}>
-                      Acessar e baixar pelo GitHub
+                      Ver o código no GitHub
                     </MenuOptionItem>
                     <MenuOptionItem icon={<Info size={14} />} onClick={() => setMenu({ ...menu, mode: 'details', direction: 1 })}>
                       Mais detalhes

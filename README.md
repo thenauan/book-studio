@@ -21,7 +21,7 @@
 - 🌊 **The light follows the list**: it fills the empty Studio, rises behind the title when books arrive and returns when the list is empty.
 - ➕ **Add files right on the screen**, inside the light, and a Convert button with a glowing edge.
 - 🎨 **Accent colors from the icon**: blues and teals.
-- 🧩 **Other apps** now lists the Audiobook Player and the new VideoStudio.
+- 🧩 **Other apps** now lists the Audiobook Player and the new [VideoStudio](https://github.com/thenauan/video-studio).
 - ⚡ **Much smoother**: adding and removing books is fast and fluid.
 - 🧹 **No more duplicate files**: resuming an interrupted conversion replaces the unfinished file instead of creating a "(1)" copy.
 
@@ -165,7 +165,8 @@ npm run dev
 | 📚 **BookStudio** | This app |
 | ⌨️ [BookStudio Terminal Version](https://github.com/thenauan/BookStudio-Terminal-Version) | The same idea in the terminal |
 | 🎧 [Audiobook Player](https://github.com/thenauan/audiobook-player) | Listen to your audiobooks, with synced text |
-| 🎬 [VideoStudio Terminal Version](https://github.com/thenauan/VideoStudio-Terminal-Version) | Download, convert and subtitle video and audio |
+| 🎬 [VideoStudio](https://github.com/thenauan/video-studio) | Download, convert, cut and subtitle videos, with an interface |
+| ⌨️ [VideoStudio Terminal Version](https://github.com/thenauan/VideoStudio-Terminal-Version) | The same video tools in the terminal |
 
 ## ⚖️ License
 
