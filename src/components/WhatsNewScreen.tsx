@@ -63,7 +63,7 @@ export function WhatsNewScreen() {
           exit={{ opacity: 0, transition: { duration: 0.2 } }}
           className="fixed inset-0 z-[9800] overflow-y-auto bg-mica text-[var(--text-main)] select-none isolate"
         >
-          <AmbientOrbs className="fixed" intensity={1.6} />
+          <AmbientOrbs className="fixed" intensity={0.75} palette="multi" />
           <motion.div
             initial={{ opacity: 0, y: 16, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
