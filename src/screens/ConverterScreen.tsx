@@ -27,6 +27,13 @@ export function ConverterScreen() {
   // Sem e-books: a área de arrastar ocupa todo o conteúdo, alinhando a base com a do menu lateral (16 px da borda)
   const showDropzone = phase === 0 || (phase === 1 && files.length === 0);
   const [dropHover, setDropHover] = useState(false);
+  // Enquanto a luz "cospe" cards na lista, o texto de adicionar some rapidinho (cardMotion.ts)
+  const [cuspindo, setCuspindo] = useState(false);
+  useEffect(() => {
+    const fn = (e: Event) => setCuspindo(Boolean((e as CustomEvent<boolean>).detail));
+    window.addEventListener('cuspindo', fn);
+    return () => window.removeEventListener('cuspindo', fn);
+  }, []);
   useEffect(() => setDropHover(false), [showDropzone]); // a área trocou de lugar: o mouse não está mais sobre ela
   const dropBgRef = useRef<HTMLDivElement>(null);
   // Altura do brilho: a tela toda sem cards; com livros, só a faixa do topo (até a linha de adicionar arquivos)
@@ -127,7 +134,7 @@ export function ConverterScreen() {
           onMouseLeave={() => setDropHover(false)}
           className="relative z-10 self-center max-w-full min-h-9 px-6 py-1 mt-6 mb-20 max-md:mb-10 rounded-full cursor-pointer group"
         >
-          <span className="flex items-center justify-center gap-3 transition-transform duration-500 ease-out group-hover:scale-[1.06]">
+          <span className={`flex items-center justify-center gap-3 group-hover:scale-[1.06] ${cuspindo ? 'opacity-0 blur-[4px] scale-[0.94] transition-[opacity,filter,transform] duration-[120ms] ease-in' : 'transition-[opacity,filter,transform] duration-[160ms,160ms,500ms] ease-out'}`}>
             <span className="text-winblue shrink-0 transition-transform duration-500 ease-out group-hover:scale-[1.15]">
               <LuUpload size={22} />
             </span>
@@ -140,7 +147,7 @@ export function ConverterScreen() {
       {/* FASE 1: LISTA DE LIVROS CARREGADOS & METADADOS */}
       {phase === 1 && files.length > 0 && (
         <div className="space-y-6">
-          <div className="grid grid-cols-1 gap-4 w-full">
+          <div className="flex flex-col gap-4 w-full">
             <AnimatePresence mode="popLayout">
               {files.map((file, index) => {
                 const coverUrl = file.customCover || file.cover || getGenericBookCover(file.title || 'Desconhecido', file.author || 'Desconhecido', file.coverColor);
