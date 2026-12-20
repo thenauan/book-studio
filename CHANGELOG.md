@@ -6,6 +6,17 @@ All notable changes to **BookStudio** (formerly **Audiobook Generator**) — the
 
 ---
 
+## [2.1.1] — 2026-12-20
+
+### Changed
+- **Installer:** recognizes an existing installation and its version. Opened in the installed folder, it offers to update or reinstall; opened in another folder, it offers to update the existing installation (no second copy) or to move the app to the new folder. Your data and settings are kept.
+- **Studio:** the light "throws" new items into the list, and items leave faster.
+- **What's new:** the screen uses the app colors, like the welcome screen.
+- **Other apps:** download from GitHub (web only for the Audiobook Player), VideoStudio in the family, and the MIT license.
+
+### Fixed
+- **Installed apps (Windows):** shows the real installed version (it was always 2.1.0).
+
 ## [2.1.0] — 2026-12-17
 
 ### Added
