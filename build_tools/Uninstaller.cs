@@ -125,6 +125,8 @@ namespace BookStudioUninstaller
             }
 
             string desktop = Environment.GetFolderPath(Environment.SpecialFolder.Desktop);
+            // Atalho do Menu Iniciar (instalador de arquivo único)
+            try { File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Programs), "BookStudio.lnk")); } catch { }
             foreach (var n in new[] { "BookStudio.lnk", "Audiobook Generator with AI.lnk" }) {
                 try { File.Delete(Path.Combine(desktop, n)); } catch { }
             }
