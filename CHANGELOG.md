@@ -6,6 +6,14 @@ All notable changes to **BookStudio** (formerly **Audiobook Generator**) — the
 
 ---
 
+## [2.1.3] — 2026-12-21
+
+### Changed
+- **Studio light:** a large block centered around the area for adding files, wider than tall like the screen and away from the title; with items, it is smaller around the add line.
+- In the middle of the colors, a black spot in the dark theme and a white one in the light theme.
+- Rounded, fluid corners of light, without points.
+- When you delete or cancel the last item, the pop-up closes first, the card shrinks and only then the light fills the screen again, faster.
+
 ## [2.1.2] — 2026-12-20
 
 ### Added

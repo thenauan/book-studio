@@ -1543,14 +1543,14 @@ html.dark aside.sidebar-safe {
   --orb-red: #FF7A70;
   --orb-green: #5FD27E;
   --orb-yellow: #FFC24D;
-  --orb-mono: rgb(40 40 48 / 0.55);
+  --orb-mono: rgb(255 255 255 / 0.9); /* no meio das cores: branco no tema claro */
 }
 .dark {
   --orb-blue: #0A84FF;
   --orb-red: #FF453A;
   --orb-green: #30D158;
   --orb-yellow: #FF9F0A;
-  --orb-mono: rgb(255 255 255 / 0.7);
+  --orb-mono: rgb(0 0 0 / 0.9); /* e preto no escuro */
 }
 
 /* Barras com o mesmo destaque dos botões do cabeçalho (ex.: os filtros da Biblioteca): sombra igual e, no escuro,
