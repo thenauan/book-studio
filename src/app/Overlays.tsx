@@ -1,4 +1,5 @@
 // ===== Camadas globais: pop-ups, folhas, confirmações, aviso e entradas de arquivo =====
+import { UpdateHeaderPopup } from '../components/UpdateHeaderPopup';
 import { ACCEPT_ATTR } from '../studio/studio';
 import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -280,6 +281,9 @@ export function Overlays() {
 
 
 
+
+      {/* POPUP DA VERSÃO NOVA (nasce do botão com brilho do cabeçalho) */}
+      <UpdateHeaderPopup />
 
       {/* POPUP GLOBAL DE ORDENAÇÃO (TRANSFORMAÇÃO DO BOTÃO) */}
       <AnimatePresence>

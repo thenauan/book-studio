@@ -3,7 +3,8 @@
 // As telas leem este objeto com useApp() (app/AppContext.tsx).
 import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { FolderOpen, ExternalLink, Download, Feather, Search, Settings as SettingsIcon, Upload, FileText, X, CheckCircle2, Clock, BookOpen, AlertTriangle, RefreshCw, AlertCircle, Trash2, Check, Sparkles, ArrowUpDown, RotateCcw, Code2, Power, Bell, LayoutList } from 'lucide-react';
+import { FolderOpen, ExternalLink, Download, Feather, Search, Settings as SettingsIcon, Upload, FileText, X, CheckCircle2, Clock, BookOpen, AlertTriangle, RefreshCw, AlertCircle, Trash2, Check, Sparkles, ArrowUpDown, RotateCcw, RotateCw, Code2, Power, Bell, LayoutList } from 'lucide-react';
+import { openUpdatePopup, useUpdatePopupAnchor } from './updatePopup';
 import { AiStarsIcon } from '../components/AppGlyph';
 import { ConfirmItemList, type ConfirmItem } from '../components/ConfirmItemList';
 import { RiVoiceAiLine, RiAiGenerateText } from 'react-icons/ri';
@@ -365,10 +366,10 @@ export function useAppState() {
     return () => clearTimeout(t);
   }, [sugerirModoLeve]);
 
-  // Atualizações (GitHub Releases): avisos no cabeçalho; clicar no aviso abre Ajustes › Sistema e sobre
+  // Atualizações (GitHub Releases): botão com brilho no cabeçalho; clicar nos avisos abre a tela da atualização
   const updater = useUpdater(
     showToast,
-    () => navigateTo('settings-about'),
+    () => navigateTo('updates'),
     files.some(f => f.status === 'processing' || f.status === 'translating' || f.status === 'editing' || f.status === 'syncing'),
   );
 
@@ -2948,7 +2949,7 @@ export function useAppState() {
       title: 'Simular Atualização Disponível',
       desc: 'Mostra uma versão nova (9.9.9) com novidades e simula o download, a instalação e o reinício, sem baixar nada.',
       icon: <Download size={16} className="text-emerald-400 shrink-0" />,
-      onClick: () => { updater.simulateUpdate(); navigateTo('settings-about'); },
+      onClick: () => { updater.simulateUpdate(); navigateTo('updates'); },
     },
     {
       title: 'Disparar Notificações de Teste',
@@ -2998,6 +2999,8 @@ export function useAppState() {
       case 'explore-section': return exploreStore.getSection()?.title || 'Explorar';
       case 'synopsis': return synopsisStore.get()?.title || 'Sinopse';
       case 'settings-about': return 'Sistema e sobre';
+      case 'settings-updates': return 'Atualizações';
+      case 'updates': return 'Atualizações';
       case 'edit-audiobook': return editingFileId ? 'Editar opções da obra' : editingWorkIds.length ? 'Editar dados da obra' : editingBook?.kind === 'ebook' ? 'Editar e-book' : 'Editar audiobook';
       case 'edit-text': return 'Editar texto';
       default: return t.appName;
@@ -3026,6 +3029,8 @@ export function useAppState() {
         case 'explore-section': return exploreStore.getSection()?.title || 'Explorar';
         case 'synopsis': return 'Sinopse';
         case 'settings-about': return 'Sistema e sobre';
+        case 'settings-updates': return 'Atualizações';
+        case 'updates': return 'Atualizações';
         case 'edit-audiobook': return 'Editar audiobook';
         case 'edit-text': return 'Editar texto';
         default: return t.back;
@@ -3043,6 +3048,20 @@ export function useAppState() {
 
 
   // ----- Ações do cabeçalho: um botão redondo por ação (a ação principal fica à direita) -----
+  // Versão nova do app: o que o botão "Atualizar agora" faz em cada etapa
+  const updatePopupAnchor = useUpdatePopupAnchor();
+  const updateStage = updater.updateStatus.stage;
+  const updateBusy = updateStage === 'downloading' || updateStage === 'installing' || updateStage === 'deps' || updateStage === 'restarting';
+  const hasNewVersion = Boolean(updater.updateInfo?.available) || updateBusy || updateStage === 'ready';
+  const updatePct = Math.round((updater.updateStatus.progress || 0) * 100);
+  const updateNowLabel = updateStage === 'ready' ? 'Reiniciar e atualizar'
+    : updateStage === 'downloading' ? `Baixando ${updatePct}%`
+    : updateStage === 'installing' ? `Instalando ${updatePct}%`
+    : updateStage === 'deps' ? 'Instalando componentes'
+    : updateStage === 'restarting' ? 'Reiniciando'
+    : 'Atualizar agora';
+  const updateNow = () => (updateStage === 'ready' ? updater.restartToUpdate() : updater.installUpdate());
+
   const headerActions = ((): HeaderAction[] => {
     const actions: HeaderAction[] = [];
 
@@ -3056,6 +3075,15 @@ export function useAppState() {
     } else if (currentScreen === 'edit-text') {
       actions.push({ id: 'cancel-edit', icon: <X size={15} />, text: 'Cancelar', label: 'Cancelar edição', onClick: () => handleCancelTextEdits() });
       actions.push({ id: 'save', icon: <Check size={15} />, text: 'Salvar', label: 'Salvar alterações', tone: 'accent', onClick: () => handleSaveTextEdits() });
+    } else if (currentScreen === 'updates') {
+      // Tela da atualização: "Atualizar depois" e "Atualizar agora", como Cancelar e Salvar da edição
+      actions.push({ id: 'update-later', icon: <Clock size={15} />, text: 'Atualizar depois', label: 'Atualizar depois', onClick: () => goBack() });
+      if (hasNewVersion) {
+        actions.push({
+          id: 'update-now', icon: updateStage === 'ready' ? <RotateCw size={15} /> : <Download size={15} />, text: updateNowLabel, label: updateNowLabel,
+          tone: 'accent', disabled: updateBusy, onClick: () => updateNow(),
+        });
+      }
     } else if (currentScreen.startsWith('settings')) {
       actions.push({
         id: 'reset-settings', icon: <RotateCcw size={16} />, label: 'Restaurar ajustes',
@@ -3177,6 +3205,17 @@ export function useAppState() {
           onClick: () => handleStartConversion(),
         });
       }
+    }
+
+    // Versão nova: botão só com ícone e brilho leve, à esquerda dos botões da tela, só nas telas de menus
+    // (nunca durante uma ação, como editar ou selecionar, nem na própria tela da atualização)
+    const emAcao = currentScreen === 'edit-audiobook' || currentScreen === 'edit-text' || currentScreen === 'updates' || selectingConverted;
+    if (hasNewVersion && !emAcao) {
+      actions.unshift({
+        id: 'app-update', icon: updateStage === 'ready' ? <RotateCw size={16} /> : <Download size={16} />,
+        label: updateStage === 'ready' ? 'Versão nova pronta: reinicie para usar' : `Versão ${updater.updateInfo?.latest || updater.updateStatus.version || ''} disponível`,
+        tone: 'accent', softGlow: true, open: Boolean(updatePopupAnchor), onClick: (anchor) => openUpdatePopup(anchor),
+      });
     }
 
     if (isDevModeActive) {

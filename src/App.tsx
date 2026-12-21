@@ -41,6 +41,8 @@ const WorkScreen = lazy(() => import('./screens/WorkScreen').then(m => ({ defaul
 const ExploreScreen = lazy(() => import('./screens/ExploreScreen').then(m => ({ default: m.ExploreScreen })));
 const SettingsStorageScreen = lazy(() => import('./screens/SettingsStorageScreen').then(m => ({ default: m.SettingsStorageScreen })));
 const SettingsAboutScreen = lazy(() => import('./screens/SettingsAboutScreen').then(m => ({ default: m.SettingsAboutScreen })));
+const SettingsUpdatesScreen = lazy(() => import('./screens/SettingsUpdatesScreen').then(m => ({ default: m.SettingsUpdatesScreen })));
+const UpdatesScreen = lazy(() => import('./screens/UpdatesScreen').then(m => ({ default: m.UpdatesScreen })));
 
 function TelaCarregando() {
   return (
@@ -566,6 +568,8 @@ export default function App() {
               SUBTELA AJUSTES: SISTEMA E SOBRE
               ========================================================================= */}
           {currentScreen === 'settings-about' && <SettingsAboutScreen key="screen-settings-about" />}
+          {currentScreen === 'settings-updates' && <SettingsUpdatesScreen key="screen-settings-updates" />}
+          {currentScreen === 'updates' && <UpdatesScreen key="screen-updates" />}
 
         </AnimatePresence>
         </Suspense>

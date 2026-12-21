@@ -6,6 +6,16 @@ All notable changes to **BookStudio** (formerly **Audiobook Generator**) — the
 
 ---
 
+## [2.1.2] — 2026-12-20
+
+### Added
+- **New version button:** when a new version is out, a round button with a soft glow appears in the header of the menu screens. It opens a pop-up with **Update now** and **See what's new**.
+- **Update screen:** what's new in the version, security notes (official download, your data is not touched, unsigned app, restart) and copyright, with **Update later** and **Update now** in the header.
+- **Settings › System and about › Updates:** check when the app opens, update automatically and check now.
+
+### Changed
+- Header buttons with text show the icon after the text.
+
 ## [2.1.1] — 2026-12-20
 
 ### Changed
