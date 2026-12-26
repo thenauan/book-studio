@@ -60,10 +60,10 @@ def main():
             r = {"ok": delete_key(dados["provedor"])}
         elif acao == "testar":
             from bookstudio.ebook.settings import get_saved_key, load_providers
-            from bookstudio.ebook.translate.llm import LLMTranslator
+            from bookstudio.ebook.translate.llm import create_llm_translator
             p = load_providers().get(dados["provedor"], {})
             chave = None if p.get("sem_chave") else ((os.environ.get(p["env"]) if p.get("env") else None) or get_saved_key(dados["provedor"]))
-            tr = LLMTranslator("en", "pt-BR", dados["modelo"], chave, dados.get("api_base") or p.get("api_base") or None, provider=dados["provedor"])
+            tr = create_llm_translator("en", "pt-BR", dados["modelo"], chave, dados.get("api_base") or p.get("api_base") or None, provider=dados["provedor"])
             tr.test()
             r = {"ok": True}
         elif acao == "componentes":

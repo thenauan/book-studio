@@ -39,7 +39,7 @@ def _tradutor(pedido, origem, destino):
     motor = pedido.get("motor") or {}
     if motor.get("tipo") == "llm":
         from bookstudio.ebook.settings import get_saved_key, load_providers
-        from bookstudio.ebook.translate.llm import LLMTranslator
+        from bookstudio.ebook.translate.llm import create_llm_translator
         pid = motor.get("provedor") or "gemini"
         prov = load_providers().get(pid, {})
         chave = None
@@ -48,8 +48,8 @@ def _tradutor(pedido, origem, destino):
             chave = (os.environ.get(env) if env else None) or get_saved_key(pid)
             if not chave and pid != "custom":
                 raise RuntimeError("no_api_key")
-        tr = LLMTranslator(origem, destino, motor.get("modelo") or "", chave, motor.get("api_base") or prov.get("api_base") or None,
-                           parallel=4, provider=pid)
+        tr = create_llm_translator(origem, destino, motor.get("modelo") or "", chave, motor.get("api_base") or prov.get("api_base") or None,
+                                   parallel=4, provider=pid)
         tr.is_free = bool(prov.get("gratis"))
         tr.max_cost_usd = 0.0 if tr.is_free else float(pedido.get("limite_usd") or 0)
         return tr
@@ -79,10 +79,10 @@ def _info(book, caminho):
 
 
 def _estimativa(tr, est):
-    from bookstudio.ebook.translate.llm import LLMTranslator, model_prices
+    from bookstudio.ebook.translate.llm import LLMTranslator, PoolTranslator, model_prices, quota_warning
     custo = None
-    if isinstance(tr, LLMTranslator):
-        minutos = max(1, round(est.batches * 12 / max(1, tr.limiter.max) / 60))
+    if isinstance(tr, (LLMTranslator, PoolTranslator)):
+        minutos = max(1, round(est.batches * 10 / max(1, tr.limiter.max) / 60))
         if getattr(tr, "is_free", False):
             custo = 0.0
         else:
@@ -94,8 +94,9 @@ def _estimativa(tr, est):
     else:
         minutos = max(1, round(est.batches * 3 / max(1, tr.limiter.max) / 60))
         custo = 0.0
+    aviso = quota_warning(getattr(tr, "provider", "google"), est.pending_chars, est.batches, getattr(tr, "is_free", False))
     return {"units": est.total_units, "pending": est.pending_units, "chars": est.pending_chars, "requests": est.batches,
-            "cost_usd": custo, "minutes": minutos}
+            "cost_usd": custo, "minutes": minutos, "quota_warning": aviso}
 
 
 def main():

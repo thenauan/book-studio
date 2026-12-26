@@ -47,6 +47,20 @@ RELEASE_NOTES['2.1.4'] = {
   ],
 };
 
+// 2.1.5: Modo Turbo multi-modelo, perfis de velocidade para todos os provedores e aviso de cota
+RELEASE_NOTES['2.1.5'] = {
+  pt: [
+    'Modo Turbo na NVIDIA NIM: usa 3 modelos gratuitos ao mesmo tempo em paralelo para traduzir livros muito mais rápido',
+    'Perfis de velocidade otimizados para TODOS os provedores (OpenAI, Claude, Gemini, DeepSeek, Mistral, OpenRouter, NVIDIA NIM e Ollama) com lotes maiores e concorrência ajustada aos limites de cada API',
+    'Aviso antecipado de cota na estimativa quando o e-book é muito grande para uma sessão/cota gratuita (com retomada automática pelo cache)',
+  ],
+  en: [
+    'NVIDIA NIM Turbo Mode: runs 3 free models simultaneously in parallel to translate books much faster',
+    'Optimized speed profiles for ALL providers (OpenAI, Claude, Gemini, DeepSeek, Mistral, OpenRouter, NVIDIA NIM and Ollama) with larger batches and API-tuned concurrency',
+    'Upfront quota warning in conversion estimates when an e-book is very large for a free session/quota (with automatic cache resume)',
+  ],
+};
+
 const KEY = 'app_last_seen_version';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* bloqueado */ } };

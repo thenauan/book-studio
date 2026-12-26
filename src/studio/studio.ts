@@ -172,6 +172,7 @@ export function studioEstimateRows(f: AppFile, engineDefault: 'google' | 'llm' |
     linhas.push(['Tempo estimado', e ? tempo(e.minutes * 60) : 'Calculando…']);
     linhas.push(['Custo', e ? (e.costUsd === null ? 'Preço do modelo desconhecido' : e.costUsd === 0 ? 'Grátis' : `~US$ ${e.costUsd.toFixed(2)}`) : (ia ? 'Calculando…' : 'Grátis')]);
     if (e) linhas.push(['Texto a traduzir', `${Math.round(e.chars / 1000).toLocaleString()} mil caracteres`]);
+    if (e?.quotaWarning) linhas.push(['Aviso de cota', e.quotaWarning]);
     linhas.push(['Formato do e-book', (o.ebookFormat || 'epub').toUpperCase()]);
   } else if (a === 'convert-ebook' || a === 'metadata') {
     const calibre = ['azw3', 'mobi', 'docx', 'fb2', 'rtf', 'odt'].includes(o.ebookFormat || '');
@@ -202,7 +203,7 @@ export async function estimateTranslation(f: AppFile, engine: { tipo: string; pr
   const id = await startJob('ebook', { acao: 'estimar', entrada, destino: target, motor: engine });
   const fim = await followJob(id, () => undefined);
   if (fim.type !== 'done' || !fim.estimate) return null;
-  return { diskPath: entrada, estimate: { costUsd: fim.estimate.cost_usd ?? null, minutes: fim.estimate.minutes, chars: fim.estimate.chars } };
+  return { diskPath: entrada, estimate: { costUsd: fim.estimate.cost_usd ?? null, minutes: fim.estimate.minutes, chars: fim.estimate.chars, quotaWarning: fim.estimate.quota_warning ?? null } };
 }
 
 /** Formato de saída da conversão de áudio: o escolhido, ou o primeiro diferente do formato atual do arquivo */

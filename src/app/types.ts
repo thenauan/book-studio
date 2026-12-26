@@ -137,7 +137,7 @@ export interface StudioOptions {
   durationSec?: number;
   chapterCount?: number;
   /** Estimativa da tradução: custo (US$, null se o preço do modelo for desconhecido) e minutos */
-  estimate?: { costUsd: number | null; minutes: number; chars: number } | null;
+  estimate?: { costUsd: number | null; minutes: number; chars: number; quotaWarning?: string | null } | null;
   /** Metadados extras de e-book (Editar metadados) */
   series?: string;
   seriesIndex?: string;
