@@ -49,7 +49,7 @@ def _tradutor(pedido, origem, destino):
             if not chave and pid != "custom":
                 raise RuntimeError("no_api_key")
         tr = create_llm_translator(origem, destino, motor.get("modelo") or "", chave, motor.get("api_base") or prov.get("api_base") or None,
-                                   parallel=4, provider=pid)
+                                   parallel=0, provider=pid)
         tr.is_free = bool(prov.get("gratis"))
         tr.max_cost_usd = 0.0 if tr.is_free else float(pedido.get("limite_usd") or 0)
         return tr
