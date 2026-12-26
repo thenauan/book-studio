@@ -50,7 +50,8 @@ def _tradutor(pedido, origem, destino):
                 raise RuntimeError("no_api_key")
         tr = LLMTranslator(origem, destino, motor.get("modelo") or "", chave, motor.get("api_base") or prov.get("api_base") or None,
                            parallel=4, provider=pid)
-        tr.max_cost_usd = float(pedido.get("limite_usd") or 0)
+        tr.is_free = bool(prov.get("gratis"))
+        tr.max_cost_usd = 0.0 if tr.is_free else float(pedido.get("limite_usd") or 0)
         return tr
     from bookstudio.ebook.translate.google import GoogleFreeTranslator
     src, tgt = languages.get(origem), languages.get(destino)
@@ -82,11 +83,14 @@ def _estimativa(tr, est):
     custo = None
     if isinstance(tr, LLMTranslator):
         minutos = max(1, round(est.batches * 12 / max(1, tr.limiter.max) / 60))
-        precos = model_prices(tr.model)
-        entrada = est.pending_chars / 3.5 + est.batches * (450 + 4 * len(tr.glossary) + 80)
-        saida = est.pending_chars / 3.5 * 1.2
-        if precos:
-            custo = round((entrada * precos[0] + saida * precos[1]) * 1.1, 4)
+        if getattr(tr, "is_free", False):
+            custo = 0.0
+        else:
+            precos = model_prices(tr.model)
+            entrada = est.pending_chars / 3.5 + est.batches * (450 + 4 * len(tr.glossary) + 80)
+            saida = est.pending_chars / 3.5 * 1.2
+            if precos:
+                custo = round((entrada * precos[0] + saida * precos[1]) * 1.1, 4)
     else:
         minutos = max(1, round(est.batches * 3 / max(1, tr.limiter.max) / 60))
         custo = 0.0

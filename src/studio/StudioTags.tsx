@@ -98,7 +98,7 @@ export function StudioTags({ file, onUpdateFile, activeSettingSelector, setActiv
       <Tag key="engine" id="engine" {...common} icon={engine === 'llm' ? <Bot size={12} /> : <Globe size={12} />}
         label={!engine ? 'Escolher como traduzir' : engine === 'llm' ? `IA: ${(o.model || trModel).split('/').pop()}` : 'Google grátis'}
         open={(el) => sel('engine', el, 'Como traduzir', engine, [
-          { value: 'llm', label: 'Com IA', description: 'Alta qualidade; cobrado pelo provedor (chave em Ajustes › Tradução e IA)', icon: <Bot size={14} /> },
+          { value: 'llm', label: 'Com IA', description: 'Alta qualidade; opções grátis (NVIDIA, Ollama) ou pagas (Ajustes › Tradução e IA)', icon: <Bot size={14} /> },
           { value: 'google', label: 'Google grátis', description: 'Qualidade média, sem custo e sem chave', icon: <Globe size={14} /> },
         ], (v) => set({ engine: v, provider: v === 'llm' ? (o.provider || trProvider) : o.provider, model: v === 'llm' ? (o.model || trModel) : o.model, estimate: null }))} />,
     );

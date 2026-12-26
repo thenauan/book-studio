@@ -50,6 +50,7 @@ def main():
                 chave = None if p.get("sem_chave") else ((os.environ.get(p["env"]) if p.get("env") else None) or get_saved_key(pid))
                 r[pid] = {"name": p["nome"], "needs_key": not p.get("sem_chave"), "key_site": p.get("site_chave"),
                           "api_base": p.get("api_base", ""), "asks_url": bool(p.get("pede_url")),
+                          "free": bool(p.get("gratis")),
                           "models": p.get("modelos", []), "saved": bool(chave), "masked": mask(chave) if chave else ""}
         elif acao == "salvar_chave":
             from bookstudio.ebook.settings import save_key

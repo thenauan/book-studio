@@ -9,7 +9,7 @@ import { useApp } from '../app/AppContext';
 import { studioTool, ensureComponent } from '../studio/studio';
 import { TARGET_LANGUAGES, targetName } from '../studio/targetLanguages';
 
-type Provedor = { name: string; needs_key: boolean; key_site?: string; models: { id: string; nome: string; recomendado?: boolean }[]; saved: boolean; masked: string };
+type Provedor = { name: string; needs_key: boolean; free?: boolean; key_site?: string; models: { id: string; nome: string; recomendado?: boolean; gratis?: boolean }[]; saved: boolean; masked: string };
 
 const row = 'settings-list-row py-3 sm:py-3.5 px-4 sm:px-5 rounded-[32px] bg-card/60 backdrop-blur-xl transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4';
 const pill = 'h-8 pl-3.5 pr-2.5 rounded-full bg-card/75 backdrop-blur-3xl shadow-sm text-[var(--text-main)] hover:bg-[var(--hover-fill)] flex items-center gap-1.5 text-xs font-semibold transition-all shrink-0 cursor-pointer';
@@ -94,11 +94,11 @@ export function SettingsAIScreen() {
           </motion.button>
         </Linha>
 
-        <Linha icon={trEngine === 'llm' ? <Bot size={20} /> : <Globe size={20} />} titulo="Como traduzir" sub="IA: alta qualidade, cobrada pelo provedor. Google: qualidade média, grátis e sem chave">
+        <Linha icon={trEngine === 'llm' ? <Bot size={20} /> : <Globe size={20} />} titulo="Como traduzir" sub="IA: alta qualidade (opções grátis como NVIDIA e Ollama, ou pagas). Google: qualidade média, grátis e sem chave">
           <motion.button data-popup-trigger animate={morph('tr-engine')} transition={{ type: 'spring', stiffness: 500, damping: 30 }} className={pill}
             onClick={(e) => { e.stopPropagation(); seletor('tr-engine', e.currentTarget, 'Como traduzir', trEngine, [
               { value: 'ask', label: 'Perguntar sempre', description: 'Escolha em cada arquivo, na tag do card', icon: <MessageCircleQuestion size={14} className="shrink-0" /> },
-              { value: 'llm', label: 'Com IA', description: 'Alta qualidade; o provedor cobra por uso', icon: <Bot size={14} /> },
+              { value: 'llm', label: 'Com IA', description: 'Alta qualidade; opções grátis (NVIDIA, Ollama) ou pagas', icon: <Bot size={14} /> },
               { value: 'google', label: 'Google grátis', description: 'Qualidade média, sem custo', icon: <Globe size={14} /> },
             ], setTrEngine); }}>
             <span>{trEngine === 'ask' ? 'Perguntar sempre' : trEngine === 'llm' ? 'Com IA' : 'Google grátis'}</span><ChevronDown size={14} className="-mr-0.5 text-[var(--text-muted)]" />
@@ -106,16 +106,16 @@ export function SettingsAIScreen() {
         </Linha>
 
         {trEngine !== 'google' && (<>
-          <Linha icon={<Bot size={20} />} titulo="Provedor e modelo" sub={prov ? `${prov.name}${prov.saved ? ` · chave ${prov.masked}` : prov.needs_key ? ' · sem chave' : ''}` : 'Carregando…'}>
+          <Linha icon={<Bot size={20} />} titulo="Provedor e modelo" sub={prov ? `${prov.name}${prov.free ? ' · grátis' : ''}${prov.saved ? ` · chave ${prov.masked}` : prov.needs_key ? ' · sem chave' : ''}` : 'Carregando…'}>
             <motion.button data-popup-trigger animate={morph('tr-prov')} transition={{ type: 'spring', stiffness: 500, damping: 30 }} className={pill}
               onClick={(e) => { e.stopPropagation(); if (!provs) return; seletor('tr-prov', e.currentTarget, 'Provedor', trProvider,
-                Object.entries(provs).map(([k, p]) => ({ value: k, label: p.name, description: p.saved ? `Chave ${p.masked}` : p.needs_key ? 'Precisa de uma chave' : 'Sem chave' })),
+                Object.entries(provs).map(([k, p]) => ({ value: k, label: p.name, description: `${p.free ? 'Grátis · ' : ''}${p.saved ? `Chave ${p.masked}` : p.needs_key ? (p.free ? 'Precisa de chave gratuita' : 'Precisa de uma chave') : 'Sem chave'}` })),
                 (v) => { setTrProvider(v); const m = provs[v]?.models?.find(x => x.recomendado) || provs[v]?.models?.[0]; if (m) setTrModel(m.id); }); }}>
               <span>{prov?.name.split(' (')[0] || trProvider}</span><ChevronDown size={14} className="-mr-0.5 text-[var(--text-muted)]" />
             </motion.button>
             <motion.button data-popup-trigger animate={morph('tr-model')} transition={{ type: 'spring', stiffness: 500, damping: 30 }} className={pill}
               onClick={(e) => { e.stopPropagation(); seletor('tr-model', e.currentTarget, 'Modelo', trModel,
-                (prov?.models || []).map(m => ({ value: m.id, label: m.nome, description: m.recomendado ? 'Recomendado: melhor custo-benefício para livros' : undefined })), setTrModel); }}>
+                (prov?.models || []).map(m => ({ value: m.id, label: m.nome, description: [m.gratis || prov?.free ? 'Grátis' : '', m.recomendado ? 'Recomendado para livros' : ''].filter(Boolean).join(' · ') || undefined })), setTrModel); }}>
               <span>{prov?.models.find(m => m.id === trModel)?.nome || trModel.split('/').pop()}</span><ChevronDown size={14} className="-mr-0.5 text-[var(--text-muted)]" />
             </motion.button>
           </Linha>
@@ -158,13 +158,15 @@ export function SettingsAIScreen() {
             </motion.button>
           </Linha>
 
-          <Linha icon={<Wallet size={20} />} titulo="Limite de gasto por livro" sub="A tradução pausa ao chegar no limite; o que já foi traduzido fica guardado">
-            <motion.button data-popup-trigger animate={morph('tr-cost')} transition={{ type: 'spring', stiffness: 500, damping: 30 }} className={pill}
-              onClick={(e) => { e.stopPropagation(); seletor('tr-cost', e.currentTarget, 'Limite de gasto', trMaxCost,
-                [1, 2, 5, 10, 20, 0].map(v => ({ value: v, label: v ? `US$ ${v}` : 'Sem limite' })), (v) => setTrMaxCost(Number(v))); }}>
-              <span>{trMaxCost ? `US$ ${trMaxCost}` : 'Sem limite'}</span><ChevronDown size={14} className="-mr-0.5 text-[var(--text-muted)]" />
-            </motion.button>
-          </Linha>
+          {!prov?.free && (
+            <Linha icon={<Wallet size={20} />} titulo="Limite de gasto por livro" sub="A tradução pausa ao chegar no limite; o que já foi traduzido fica guardado">
+              <motion.button data-popup-trigger animate={morph('tr-cost')} transition={{ type: 'spring', stiffness: 500, damping: 30 }} className={pill}
+                onClick={(e) => { e.stopPropagation(); seletor('tr-cost', e.currentTarget, 'Limite de gasto', trMaxCost,
+                  [1, 2, 5, 10, 20, 0].map(v => ({ value: v, label: v ? `US$ ${v}` : 'Sem limite' })), (v) => setTrMaxCost(Number(v))); }}>
+                <span>{trMaxCost ? `US$ ${trMaxCost}` : 'Sem limite'}</span><ChevronDown size={14} className="-mr-0.5 text-[var(--text-muted)]" />
+              </motion.button>
+            </Linha>
+          )}
         </>)}
 
         <Linha icon={<Captions size={20} />} titulo="Transcrição por IA" sub={componentes?.transcricao?.installed
