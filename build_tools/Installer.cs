@@ -13,8 +13,8 @@ using System.IO.Compression;
 [assembly: AssemblyCompany("BookStudio")]
 [assembly: AssemblyProduct("BookStudio")]
 [assembly: AssemblyCopyright("Copyright © 2026")]
-[assembly: AssemblyVersion("2.1.3.0")]
-[assembly: AssemblyFileVersion("2.1.3.0")]
+[assembly: AssemblyVersion("2.1.4.0")]
+[assembly: AssemblyFileVersion("2.1.4.0")]
 
 namespace AudiobookInstaller
 {

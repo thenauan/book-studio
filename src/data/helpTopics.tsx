@@ -78,8 +78,8 @@ export const HELP_TOPICS: HelpTopic[] = [
     icon: Languages,
     intro: 'O e-book pode ser traduzido mantendo capítulos, títulos, itálico, negrito, links e imagens, convertido para outro formato ou ter os metadados editados (título, autor, série, editora, ano, ISBN e sinopse).',
     steps: [
-      { title: 'Traduzir', text: 'Escolha o idioma e o motor nas tags. Com IA (Claude, GPT, Gemini, DeepSeek, Mistral, OpenRouter ou Ollama no computador) a qualidade é alta e o provedor cobra por uso; com o Google grátis, a qualidade é média e não custa nada.' },
-      { title: 'Antes de começar, o custo', text: 'Em Informações de conversão aparecem o tempo e o custo estimados. Um limite de gasto por livro (Ajustes › Tradução e IA) pausa a tradução quando chega nele.' },
+      { title: 'Traduzir', text: 'Escolha o idioma e o motor nas tags. Com IA (NVIDIA NIM grátis com Nemotron 3.5 Super, Nemotron Lightning, Qwen 4 e Laguna; Ollama grátis no computador; ou Claude, GPT, Gemini, DeepSeek, Mistral e OpenRouter pagos por uso) a qualidade é alta; com o Google grátis, a qualidade é média e não custa nada.' },
+      { title: 'Antes de começar, o custo', text: 'Em Informações de conversão aparecem o tempo e o custo estimados. Provedores gratuitos (como NVIDIA NIM e Ollama) aparecem marcados como grátis e não precisam de limite de gasto; nos pagos, você pode definir um limite por livro em Ajustes › Tradução e IA.' },
       { title: 'Converter o formato', text: 'EPUB, PDF e TXT direto; MOBI, AZW3, DOCX, FB2, RTF e ODT com o Calibre instalado no computador.' },
       { title: 'Editar os metadados', text: 'Na primeira tag, escolha "Editar metadados" e preencha série, editora e ISBN nas tags ou em Editar opções da obra.' },
     ],

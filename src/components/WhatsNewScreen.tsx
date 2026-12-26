@@ -33,6 +33,20 @@ RELEASE_NOTES['2.1.0'] = {
   en: ['Studio: a new book comes out of the light and lands at the top of the list', 'The light rises to the top when there are books and returns when the list is empty', 'Add files from inside the light, right on the screen', 'Convert button with a glowing edge', 'Much faster and smoother animations', 'Accent colors in the icon\'s tones: blues and teals', 'Other apps shows the Audiobook Player and the new VideoStudio', 'Resuming an interrupted conversion no longer creates copies of the file', ...RELEASE_NOTES['2.0.0'].en],
 };
 
+// 2.1.4: modelos gratuitos da NVIDIA NIM e otimizações de tradução
+RELEASE_NOTES['2.1.4'] = {
+  pt: [
+    'Novo provedor gratuito NVIDIA NIM para tradução com IA (Nemotron 3.5 Super 120B, Nemotron 3.5 Lightning, Qwen 4 35B e Laguna XS 2.1)',
+    'Provedores e modelos gratuitos sinalizados como "Grátis" nos Ajustes de IA, ocultando o limite de gasto em dólar',
+    'Conexão otimizada com a NVIDIA NIM e com o Google Tradutor grátis (ritmo adaptativo, reaproveitamento parcial de lotes e proteção contra travamentos)',
+  ],
+  en: [
+    'New free NVIDIA NIM provider for AI translation (Nemotron 3.5 Super 120B, Nemotron 3.5 Lightning, Qwen 4 35B and Laguna XS 2.1)',
+    'Free providers and models are clearly marked as "Free" in AI Settings, hiding the USD spending limit',
+    'Optimized NVIDIA NIM and free Google Translate connections (adaptive pacing, partial batch reuse and anti-stall safeguards)',
+  ],
+};
+
 const KEY = 'app_last_seen_version';
 const read = (k: string) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* bloqueado */ } };

@@ -6,6 +6,17 @@ All notable changes to **BookStudio** (formerly **Audiobook Generator**) — the
 
 ---
 
+## [2.1.4] — 2026-12-25
+
+### Added
+- **NVIDIA NIM (Free):** new AI translation provider with fast free models (`Nemotron 3.5 Super 120B`, `Nemotron 3.5 Lightning 30B`, `Qwen 4 35B`, `Laguna XS 2.1`, and `Nemotron 3 Nano 30B`).
+- **Free model indicators:** free providers and models (NVIDIA NIM and Ollama) are clearly marked in AI Settings and conversion estimates.
+
+### Changed
+- **Translation reliability:** optimized NVIDIA NIM calls (disables thinking overhead, adaptive RPM pacing, larger output headroom) and free Google Translate (keep-alive HTTP client, global 429 cooldown, partial batch reuse).
+- **AI Settings:** hides the USD spending limit per book when a free provider is selected.
+- **Help:** updated e-book translation help with the new free NVIDIA NIM models and cost details.
+
 ## [2.1.3] — 2026-12-21
 
 ### Changed
